@@ -1,0 +1,22 @@
+# Secrets & local runtime state (never bake into images)
+.env
+.env.*
+!.env.example
+.data/
+
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# IDE, OS & tests
+.idea/
+.vscode/
+.DS_Store
+tests/
+*.log

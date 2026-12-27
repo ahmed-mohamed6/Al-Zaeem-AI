@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adel Mesh Tamam — Voice AI Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Left Sidebar: Multi-Thread Memory -->
+    <aside class="sidebar" id="sidebar" aria-label="Conversations">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-avatar-wrap">
+            <img src="/api/avatar" alt="Adel Mesh Tamam" class="brand-avatar" />
+            <span class="brand-live-dot" id="wsDot" title="WebSocket status"></span>
+          </div>
+          <div class="brand-copy">
+            <h1 class="brand-title">Adel Mesh Tamam</h1>
+            <p class="brand-subtitle" dir="rtl">عادل مش تمام · Voice AI</p>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" title="Close sidebar" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn-new-chat" id="newThreadBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New Conversation</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">
+        <span>Threads</span>
+        <span class="thread-count-pill" id="threadCountPill">0</span>
+      </div>
+
+      <nav class="thread-list" id="threadList" aria-label="Saved conversation threads"></nav>
+
+      <div class="sidebar-footer">
+        <button class="health-strip" id="healthStripBtn" title="Open engine health & settings">
+          <div class="health-dots">
+            <span class="status-chip"><i class="dot" id="dotBrain"></i><span id="dotBrainLabel">Brain</span></span>
+            <span class="status-chip"><i class="dot" id="dotTts"></i>Fish</span>
+            <span class="status-chip"><i class="dot" id="dotStt"></i>Whisper</span>
+          </div>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Studio Pane -->
+    <main class="studio">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="openSidebarBtn" title="Open conversations" aria-label="Open conversations">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12h18M3 6h18M3 18h18" />
+            </svg>
+          </button>
+          <div class="topbar-title-group">
+            <span class="app-badge">Adel Mesh Tamam</span>
+            <span class="topbar-sep">/</span>
+            <button class="thread-title-btn" id="activeThreadTitleBtn" title="Click to rename conversation">
+              <span id="activeThreadTitle" dir="auto">Main Session</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="pill-toggle brain-pill" id="quickBrainBtn" title="Active LLM brain — click to switch between OpenRouter and Ollama">
+            <i class="dot ok" id="quickBrainDot"></i>
+            <span id="quickBrainLabel">OpenRouter</span>
+          </button>
+
+          <button class="pill-toggle active" id="quickVoiceToggle" title="Toggle voice synthesis & playback">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span id="quickVoiceLabel">Voice ON</span>
+          </button>
+
+          <button class="pill-toggle" id="quickHandsFreeToggle" title="Toggle continuous Hands-Free microphone mode">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+            </svg>
+            <span>Hands-Free</span>
+          </button>
+
+          <button class="icon-btn" id="stageSizeBtn" title="Toggle compact / full avatar stage" aria-label="Toggle stage size">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="openSettingsBtn" title="Settings & Diagnostics" aria-label="Open settings">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Talking Avatar Hero Stage -->
+      <section class="avatar-stage" id="avatarStage" aria-label="Adel Mesh Tamam live talking avatar">
+        <div class="avatar-canvas-wrap">
+          <canvas id="adelCanvas" width="380" height="380" aria-label="Animated talking portrait of Adel Mesh Tamam"></canvas>
+        </div>
+
+        <div class="stage-meta">
+          <div class="stage-identity">
+            <h2 class="stage-name">Adel Mesh Tamam</h2>
+            <span class="emotion-pill hidden" id="liveEmotionPill">[friendly]</span>
+          </div>
+
+          <div class="stage-status-row">
+            <span class="live-status-pill" id="liveStatusPill" data-stage="idle">
+              <span class="pulse-dot"></span>
+              <span id="liveStatusText">Ready to talk</span>
+            </span>
+
+            <button class="btn-stop-live hidden" id="stopLiveBtn" title="Interrupt / Stop speaking (Esc)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+              <span>Stop</span>
+            </button>
+          </div>
+
+          <div class="mic-meter-wrap hidden" id="micMeterWrap">
+            <span class="mic-timer" id="micTimer">0.0s</span>
+            <div class="mic-meter-track">
+              <div class="mic-meter-fill" id="micMeterFill"></div>
+            </div>
+            <span class="mic-hint" id="micHint">Click mic to send</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scrollable Conversation Feed -->
+      <section class="chat-feed" id="chatFeed" aria-live="polite">
+        <div class="empty-state" id="emptyState">
+          <p class="empty-headline">Talk or type in English or Egyptian Arabic</p>
+          <p class="empty-sub">Adel streams his voice live and talks back in real time.</p>
+          <div class="starter-grid">
+            <button class="starter-chip" data-prompt="إزيك يا زعيم؟ أخبارك إيه النهاردة؟" dir="rtl">
+              إزيك يا زعيم؟ أخبارك إيه النهاردة؟
+            </button>
+            <button class="starter-chip" data-prompt="Hey Adel, introduce yourself in one witty line!">
+              Hey Adel, introduce yourself in one witty line!
+            </button>
+            <button class="starter-chip" data-prompt="اديني نصيحة سريعة عشان أركز في الشغل." dir="rtl">
+              اديني نصيحة سريعة عشان أركز في الشغل.
+            </button>
+            <button class="starter-chip" data-prompt="Tell me a quick fun fact I probably don't know.">
+              Tell me a quick fun fact I probably don't know.
+            </button>
+          </div>
+        </div>
+
+        <div class="messages-container" id="messagesContainer"></div>
+      </section>
+
+      <!-- Floating Composer Dock -->
+      <footer class="composer-dock">
+        <div class="composer-box">
+          <button
+            class="mic-btn"
+            id="pttMicBtn"
+            title="Push-to-Talk (click to record / click again to send, or hold Space)"
+            aria-label="Record voice message"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </button>
+
+          <textarea
+            id="messageInput"
+            rows="1"
+            dir="auto"
+            placeholder="Message Adel Mesh Tamam in English or بالعربي..."
+            aria-label="Message input"
+          ></textarea>
+
+          <button class="send-btn" id="sendBtn" title="Send message (Enter)" aria-label="Send message">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="composer-footer">
+          <span class="shortcut-hint">Hold <kbd>Space</kbd> for Push-to-Talk · <kbd>Enter</kbd> to send · <kbd>Esc</kbd> to stop</span>
+          <span class="conn-label" id="connLabel">Connecting...</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Slide-Over Settings & Diagnostics Drawer -->
+    <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+    <aside class="settings-drawer" id="settingsDrawer" aria-label="Settings and engine diagnostics">
+      <div class="drawer-header">
+        <div>
+          <h2>Studio Settings</h2>
+          <p class="drawer-sub">Live controls & engine health</p>
+        </div>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <section class="settings-card">
+          <div class="card-head">
+            <h3>Engine Health</h3>
+            <button class="text-action-btn" id="refreshHealthBtn">Refresh</button>
+          </div>
+          <div class="health-list">
+            <div class="health-item">
+              <div class="health-item-left">
+                <i class="dot" id="drawerDotOpenRouter"></i>
+                <div>
+                  <div class="health-name">OpenRouter Cloud</div>
+                  <div class="health-detail" id="healthOpenRouterDetail">Checking...</div>
+                </div>
+              </div>
+              <span class="health-badge" id="healthOpenRouterBadge">...</span>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-left">
+                <i class="dot" id="drawerDotOllama"></i>
+                <div>
+                  <div class="health-name">Ollama Local</div>
+                  <div class="health-detail" id="healthOllamaDetail">Checking...</div>
+                </div>
+              </div>
+              <span class="health-badge" id="healthOllamaBadge">...</span>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-left">
+                <i class="dot" id="drawerDotTts"></i>
+                <div>
+                  <div class="health-name">Fish Audio TTS</div>
+                  <div class="health-detail" id="healthTtsDetail">Checking...</div>
+                </div>
+              </div>
+              <span class="health-badge" id="healthTtsBadge">...</span>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-left">
+                <i class="dot" id="drawerDotStt"></i>
+                <div>
+                  <div class="health-name">Whisper STT</div>
+                  <div class="health-detail" id="healthSttDetail">Checking...</div>
+                </div>
+              </div>
+              <button class="mini-btn" id="warmupSttBtn" title="Preload faster-whisper into RAM">Warm Up</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="card-head">
+            <h3>Brain Provider</h3>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label-row">
+              <span class="setting-label">LLM Flow</span>
+            </div>
+            <select class="select-input" id="settingProvider">
+              <option value="openrouter">OpenRouter (Free Cloud)</option>
+              <option value="ollama">Ollama (Local Offline)</option>
+            </select>
+          </div>
+
+          <div class="setting-block" id="openRouterModelBlock">
+            <div class="setting-label-row">
+              <span class="setting-label">OpenRouter Free Model</span>
+            </div>
+            <select class="select-input" id="settingOpenRouterModel">
+              <option value="nvidia/nemotron-3.5-lightning:free">NVIDIA Nemotron 3.5 Lightning (Free · Fastest)</option>
+              <option value="openrouter/free">OpenRouter Free Auto-Router (Free)</option>
+              <option value="google/gemma-4-26b-a4b-it:free">Google Gemma 4 26B A4B MoE (Free)</option>
+              <option value="google/gemma-4-31b-it:free">Google Gemma 4 31B (Free)</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="card-head">
+            <h3>Voice & Language</h3>
+          </div>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-label">Voice Playback</div>
+              <div class="setting-desc">Stream Fish Audio PCM & animate Adel talking</div>
+            </div>
+            <input type="checkbox" class="switch" id="settingVoice" checked />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-label">Show Fish Audio Tags</div>
+              <div class="setting-desc">Display emotion cues like [friendly] & [chuckle]</div>
+            </div>
+            <input type="checkbox" class="switch" id="settingShowTags" checked />
+          </label>
+
+          <div class="setting-block">
+            <div class="setting-label-row">
+              <span class="setting-label">Reply Language</span>
+            </div>
+            <select class="select-input" id="settingLanguage">
+              <option value="auto">Auto (English + Egyptian Arabic)</option>
+              <option value="English">English Only</option>
+              <option value="Egyptian Arabic">Egyptian Arabic (العامية المصرية)</option>
+            </select>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label-row">
+              <span class="setting-label">Speech Speed</span>
+              <span class="setting-value" id="speedValueLabel">1.00x</span>
+            </div>
+            <input type="range" class="range-input" id="settingSpeed" min="0.7" max="1.5" step="0.05" value="1.0" />
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="card-head">
+            <h3>Microphone & Hands-Free VAD</h3>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label-row">
+              <span class="setting-label">Trailing Silence Auto-Send</span>
+              <span class="setting-value" id="silenceDurValueLabel">1.2s</span>
+            </div>
+            <input type="range" class="range-input" id="settingSilenceDuration" min="0.6" max="2.5" step="0.1" value="1.2" />
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label-row">
+              <span class="setting-label">Mic Voice Threshold</span>
+              <span class="setting-value" id="silenceThreshValueLabel">0.015</span>
+            </div>
+            <input type="range" class="range-input" id="settingSilenceThreshold" min="0.005" max="0.06" step="0.002" value="0.015" />
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="card-head">
+            <h3>Talking Avatar</h3>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label-row">
+              <span class="setting-label">Jaw Expressiveness</span>
+              <span class="setting-value" id="jawSensValueLabel">1.10x</span>
+            </div>
+            <input type="range" class="range-input" id="settingJawSens" min="0.5" max="1.6" step="0.05" value="1.1" />
+          </div>
+
+          <button class="btn-secondary-full" id="testAvatarBtn">Preview Adel Talking Animation</button>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-stack" id="toastStack" aria-live="assertive"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+services:
+  # Default: Adel Mesh Tamam Web Studio (OpenRouter free cloud flow + optional host Ollama)
+  adel-mesh-tamam:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: adel-mesh-tamam:latest
+    container_name: adel-mesh-tamam
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      # Defaults to the fast OpenRouter free flow; override with LLM_PROVIDER=ollama in shell or Settings UI
+      LLM_PROVIDER: "${LLM_PROVIDER:-openrouter}"
+      # Reach host Ollama seamlessly when switching to Ollama in Settings UI
+      OLLAMA_BASE_URL: "${DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
+      MEMORY_DB_PATH: "/app/.data/al_zaeem_memory.db"
+      WHISPER_DEVICE: "${DOCKER_WHISPER_DEVICE:-cpu}"
+      WHISPER_COMPUTE_TYPE: "${DOCKER_WHISPER_COMPUTE_TYPE:-int8}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./.data:/app/.data
+      - whisper_cache:/cache/huggingface
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  # Optional fully containerized local Ollama backend:
+  #   DOCKER_OLLAMA_BASE_URL=http://ollama:11434 LLM_PROVIDER=ollama docker compose --profile ollama up -d
+  ollama:
+    image: ollama/ollama:latest
+    container_name: adel-ollama
+    profiles: ["ollama"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  whisper_cache:
+  ollama_data:
